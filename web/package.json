@@ -40,7 +40,7 @@
     "clsx": "^2.1.1",
     "lucide-react": "^1.52.0",
     "nepali-date-converter": "^3.4.0",
-    "next": "^15.5.27",
+    "next": "^15.5.31",
     "next-intl": "^4.14.9",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
@@ -49,7 +49,7 @@
     "server-only": "^0.0.1",
     "sonner": "^2.0.8",
     "tailwind-merge": "^3.7.0",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
@@ -65,10 +65,10 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^15.5.27",
+    "eslint-config-next": "^15.5.31",
     "eslint-config-prettier": "^10.1.8",
     "jsdom": "^30.1.2",
-    "postcss": "^8.5.29",
+    "postcss": "^8.5.35",
     "prettier": "^3.9.9",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4.3.3",
@@ -80,6 +80,11 @@
       "unrs-resolver",
       "@parcel/watcher",
       "sharp"
-    ]
+    ],
+    "overrides": {
+      "postcss@^8": "^8.5.35",
+      "es-toolkit@^1": "^1.54.0",
+      "semver@^7": "^7.8.6"
+    }
   }
 }
