@@ -205,8 +205,7 @@ services:
       backend:
         condition: service_healthy
     healthcheck:
-      # node, not wget: the web image is Debian slim (no wget/curl).
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/robots.txt').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/robots.txt || exit 1"]
       interval: 30s
       timeout: 5s
       start_period: 30s

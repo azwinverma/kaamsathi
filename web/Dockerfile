@@ -1,7 +1,4 @@
-# glibc (Debian) rather than Alpine/musl: in node:22-alpine, `next build` failed prerendering every
-# page with "No QueryClient set" (CI docker/e2e jobs, deploy.yml since 2026-11-23), while the same
-# build passes on glibc (CI web job on Ubuntu, Vercel). The backend image is Debian slim too.
-FROM node:22-bookworm-slim AS base
+FROM node:22-alpine AS base
 RUN corepack enable
 WORKDIR /app
 
@@ -17,10 +14,10 @@ ARG NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 RUN pnpm build
 
-FROM node:22-bookworm-slim AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-RUN groupadd --system app && useradd --system --gid app --no-create-home app
+RUN addgroup -S app && adduser -S app -G app
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
 COPY --from=build --chown=app:app /app/public ./public
