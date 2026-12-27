@@ -139,8 +139,9 @@ jobs:
           docker run --rm -v "$GITHUB_WORKSPACE":/repo ghcr.io/gitleaks/gitleaks:v8.28.0 \
             git /repo --config /repo/.gitleaks.toml --redact --no-banner -v
       - name: trivy filesystem (dependencies + Dockerfiles, fail on CRITICAL)
-        uses: aquasecurity/trivy-action@v0.33.1
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
+          version: v0.77.0
           scan-type: fs
           scan-ref: .
           scanners: vuln,misconfig
@@ -178,15 +179,17 @@ jobs:
       - name: Build backup image
         run: docker build -q -t kaamsathi-backup:ci deploy/backup
       - name: trivy image scan — backend (fail on CRITICAL)
-        uses: aquasecurity/trivy-action@v0.33.1
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
+          version: v0.77.0
           image-ref: kaamsathi-backend:ci
           severity: CRITICAL
           ignore-unfixed: true
           exit-code: "1"
       - name: trivy image scan — web (fail on CRITICAL)
-        uses: aquasecurity/trivy-action@v0.33.1
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
+          version: v0.77.0
           image-ref: kaamsathi-web:ci
           severity: CRITICAL
           ignore-unfixed: true
