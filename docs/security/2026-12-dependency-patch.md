@@ -55,11 +55,40 @@ The test site `kaamsathi-web.vercel.app` ran Next.js 15.5.27.
 | Playwright E2E (16 specs incl. axe) | 16 passed against the production build |
 | Mobile `flutter analyze` / `flutter test` | no issues / 626 passed (mobile dependencies unchanged) |
 
+### Re-verification on PostgreSQL 16 (2026-12-27)
+
+CI and production run Postgres 16, so the suites were rerun on a throwaway PostgreSQL 16.16 cluster
+(Docker Desktop still unresponsive):
+
+| Check | Result |
+|---|---|
+| Backend `pytest`, `main` @ `a323e1b` (baseline, old pins) | 1,002 passed |
+| Backend `pytest`, this branch | 1,003 passed — same as Postgres 14; no PG14/PG16 difference |
+| `migrate` on an empty database, `makemigrations --check`, `ruff check`, `ruff format --check` | clean |
+| `pip-audit` / `pnpm audit --prod` (rerun) | 1 (Pillow, below) / none |
+
+**Major-upgrade compatibility checks**
+
+- *cryptography 46.0.2 → 50.0.2.* Fernet tokens and a rotated (older) key written by 46 decrypt and
+  `rotate()` under 50, and the reverse also works, so rolling back does not strand encrypted fields.
+  An RSA PKCS#8 key (as in the FCM service account) loads in both versions and gives byte-identical
+  RS256 signatures, so push-notification JWT signing does not change.
+- *Pillow 12.3.0 → 13.0.0.* The only Pillow call site is upload re-encoding
+  (`apps/core/uploads.py::_reencode_image`: `open`/`verify`/`exif_transpose`/`thumbnail`/`convert`/`save`).
+  Seven inputs (EXIF-rotated JPEG, RGBA PNG, CMYK JPEG, 5000×3000 JPEG, WebP, truncated JPEG,
+  non-image) gave identical output in both versions: same format, size and mode, EXIF/ICC stripped,
+  damaged files rejected. reportlab 5.0.1 works with Pillow 13 (`pip check` clean; payslip PDF tests pass).
+
 ## Remaining exposure
 
 - **Pillow CVE-2026-137940** (GHSA-rr9w-vmjp-9cg9): `ImageMath` integer divide/modulo crash; no fixed
-  release exists yet. KaamSathi never calls `ImageMath` (no reference in the codebase). Re-check when
-  Pillow publishes a fix.
+  release exists yet. Still unfixed on 2026-12-27 (13.0.0 is the
+  latest release). **Applicability:** not reachable. `ImageMath` is only invoked by an explicit call
+  to `ImageMath.lambda_eval`/`unsafe_eval`; neither KaamSathi (`backend/apps`, `backend/config`) nor
+  reportlab references it, and no image operation used on uploads goes through it.
+  **Mitigation in place:** uploads are size-checked (≤60 MP) before decoding, verified, re-encoded
+  and stripped of metadata. **Action:** upgrade when a fixed Pillow ships (Dependabot / `pip-audit` in CI
+  will flag it); block any future use of `ImageMath` with user-controlled input in review.
 - Live site stays on 15.5.27 until this branch is pushed and Vercel redeploys (owner approval).
 
 ## Also on this branch (separate commit)
