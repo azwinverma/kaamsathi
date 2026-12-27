@@ -6,6 +6,12 @@ production deploy, see docs/RUNBOOK.md → CI/CD). Architecture decisions: [docs
 
 ## [Unreleased]
 
+### Security
+- Dependency patch release (`docs/security/2026-12-dependency-patch.md`): Next.js 15.5.31,
+  Django 5.2.20, cryptography 50.0.2, Pillow 13.0.0, zod 4.6.7, PostCSS 8.5.35 (incl. Next's bundled
+  copy), es-toolkit 1.54.0, semver ≥7.8.6. `pnpm audit --prod` clean; one Pillow advisory without a
+  fix remains (`ImageMath`, unused).
+
 ### Added
 - **Workers request leave (बिदा) themselves:** `GET|POST /me/leaves` and `POST /me/leaves/{id}/cancel`
   (active employment only, no overlap with pending/approved leave, not inside an approved payroll
