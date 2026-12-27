@@ -989,8 +989,9 @@ class Command(BaseCommand):
             employment=self.employments["dipak"],
             leave_type="home",
             from_date=bs(prev.year, prev.month, 25),
-            to_date=bs(prev.year, prev.month, 30),
-            days=Decimal(6),
+            # Last day of the month: BS months have 29–32 days.
+            to_date=prev.end,
+            days=Decimal(prev.days - 25 + 1),
             reason="Visit family",
             status="rejected",
             decided_by=self.owner,
