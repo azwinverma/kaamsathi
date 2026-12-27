@@ -21,6 +21,13 @@ const notoDevanagari = Noto_Sans_Devanagari({
   display: "swap",
 });
 
+// Every page is per-request already: this layout reads the locale cookie (getLocale → cookies()).
+// Saying so explicitly stops `next build` from speculatively prerendering ~78 pages only to abandon
+// each one at cookies(). In the node:22-alpine Docker build that abandoned render raced with client
+// hooks and failed at random pages ("No QueryClient set" on /ops/crews, /app/disputes, …). The route
+// table is unchanged: the same pages stay ƒ (dynamic) and metadata routes stay static.
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
   const locale = await getLocale();
